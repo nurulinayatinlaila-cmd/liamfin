@@ -1,0 +1,54 @@
+{% extends 'base.html' %}{% block heading %}Transaksi baru{% endblock %}
+{% block content %}
+<form method="post" id="saleForm">{% csrf_token %}
+<div class="row g-3">
+<div class="col-lg-7"><div class="panel">
+ <input id="cari" class="form-control mb-3" placeholder="Cari produk...">
+ <table class="table align-middle"><thead><tr><th>Produk</th><th class="num">Harga</th><th class="num">Stok</th><th></th></tr></thead><tbody id="produk">
+ {% for p in products %}<tr data-id="{{ p.pk }}" data-name="{{ p.name }}" data-price="{{ p.price|stringformat:'d' }}" data-stock="{{ p.stock }}">
+  <td>{{ p.name }}<div class="small text-muted">{{ p.category }}</div></td><td class="num">{{ p.price|rupiah }}</td><td class="num">{{ p.stock }}</td>
+  <td class="text-end"><button type="button" class="btn btn-sm btn-sage tambah">Tambah</button></td></tr>
+ {% empty %}<tr><td colspan="4" class="text-muted">Tidak ada produk dengan stok tersedia. Minta Admin menambah produk atau stok.</td></tr>{% endfor %}
+ </tbody></table></div></div>
+<div class="col-lg-5"><div class="panel"><h5>Keranjang</h5>
+ <div id="kosong" class="text-muted mb-3">Keranjang kosong. Klik "Tambah" pada produk.</div>
+ <table class="table align-middle"><tbody id="keranjang"></tbody></table>
+ <label class="form-label">Metode pembayaran</label>
+ <select name="payment_method" class="form-select mb-3">{% for v,l in payments %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+ <div class="text-muted">Total pembayaran</div><div class="fs-2 mb-3" style="font-family:Fraunces" id="total">Rp 0</div>
+ <button class="btn btn-liam w-100" id="simpan" disabled>Simpan transaksi</button></div></div></div></form>{% endblock %}
+{% block scripts %}<script>
+(function(){
+const cart={}, tbody=document.getElementById('keranjang'), totalEl=document.getElementById('total'),
+      btn=document.getElementById('simpan'), kosong=document.getElementById('kosong');
+const fmt=n=>'Rp '+n.toLocaleString('id-ID');
+function render(){
+  tbody.textContent=''; let total=0; const ids=Object.keys(cart);
+  ids.forEach(id=>{
+    const i=cart[id], sub=i.qty*i.price; total+=sub;
+    const tr=document.createElement('tr');
+    const n=document.createElement('td'); n.textContent=i.name;
+    const q=document.createElement('td'); q.style.width='90px';
+    const inp=document.createElement('input'); inp.type='number'; inp.min=1; inp.max=i.stock; inp.value=i.qty; inp.className='form-control form-control-sm';
+    inp.addEventListener('change',()=>{let v=parseInt(inp.value)||1; i.qty=Math.max(1,Math.min(v,i.stock)); render();});
+    const hid=document.createElement('input'); hid.type='hidden'; hid.name='qty_'+id; hid.value=i.qty;
+    q.append(inp,hid);
+    const s=document.createElement('td'); s.className='num'; s.textContent=fmt(sub);
+    const d=document.createElement('td'); const b=document.createElement('button');
+    b.type='button'; b.className='btn btn-sm btn-link text-danger'; b.textContent='Hapus'; b.onclick=()=>{delete cart[id]; render();};
+    d.append(b); tr.append(n,q,s,d); tbody.append(tr);
+  });
+  totalEl.textContent=fmt(total); btn.disabled=!ids.length; kosong.style.display=ids.length?'none':'';
+}
+document.querySelectorAll('#produk .tambah').forEach(b=>b.addEventListener('click',()=>{
+  const r=b.closest('tr'), id=r.dataset.id, stock=parseInt(r.dataset.stock);
+  if(cart[id]){ if(cart[id].qty<stock) cart[id].qty++; }
+  else cart[id]={name:r.dataset.name, price:parseFloat(r.dataset.price), stock:stock, qty:1};
+  render();
+}));
+document.getElementById('cari').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  document.querySelectorAll('#produk tr[data-id]').forEach(r=>r.style.display=r.dataset.name.toLowerCase().includes(q)?'':'none');
+});
+render();
+})();</script>{% endblock %}

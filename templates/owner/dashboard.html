@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block heading %}Ringkasan keuangan{% endblock %}
+{% block content %}{% include '_period.html' %}
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="stat"><div class="label">Total transaksi</div><div class="value">{{ s.trx_count }}</div><div class="small text-muted mt-1">Jumlah transaksi berstatus berhasil pada periode (tabel Transaksi).</div></div></div>
+ <div class="col-md-4"><div class="stat sage"><div class="label">Penjualan</div><div class="value">{{ s.total_sales|rupiah }}</div><div class="small text-muted mt-1">Σ total transaksi berhasil (tabel Transaksi).</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="label">Pemasukan lain</div><div class="value">{{ s.income_other|rupiah }}</div><div class="small text-muted mt-1">Σ pemasukan non-penjualan (tabel Pemasukan).</div></div></div>
+ <div class="col-md-4"><div class="stat sage"><div class="label">Total pemasukan</div><div class="value">{{ s.total_income|rupiah }}</div><div class="small text-muted mt-1">Penjualan + pemasukan lain.</div></div></div>
+ <div class="col-md-4"><div class="stat pink"><div class="label">Total pengeluaran</div><div class="value">{{ s.total_expense|rupiah }}</div><div class="small text-muted mt-1">Σ pengeluaran tercatat (tabel Pengeluaran).</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="label">Selisih pemasukan − pengeluaran</div><div class="value {% if s.surplus < 0 %}text-danger{% endif %}">{{ s.surplus|rupiah }}</div><div class="small text-muted mt-1">Surplus/defisit kas. <strong>Bukan laba bersih</strong>: HPP belum dicatat.</div></div></div>
+</div>
+<div class="row g-3"><div class="col-lg-8"><div class="panel"><h5>Pemasukan dan pengeluaran per hari</h5>
+<p class="small text-muted">Pemasukan per hari = penjualan berhasil + pemasukan lain pada tanggal tersebut. Pengeluaran per hari = Σ pengeluaran pada tanggal tersebut.</p><canvas id="chart" height="110"></canvas></div></div>
+<div class="col-lg-4"><div class="panel"><h5>Produk terlaris</h5><p class="small text-muted">Σ jumlah terjual dari detail transaksi berhasil.</p>
+{% for t in top %}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ t.product__name }}</span><strong>{{ t.qty }} terjual</strong></div>
+{% empty %}<p class="text-muted mb-0">Belum ada penjualan pada periode ini.</p>{% endfor %}</div></div></div>
+{{ chart|json_script:"chart-data" }}{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const d=JSON.parse(document.getElementById('chart-data').textContent);
+new Chart(document.getElementById('chart'),{type:'bar',data:{labels:d.labels,datasets:[
+{label:'Pemasukan',data:d.income,backgroundColor:'#8fa58b'},{label:'Pengeluaran',data:d.expense,backgroundColor:'#e8a7b6'}]},
+options:{scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+v.toLocaleString('id-ID')}}}}});</script>{% endblock %}

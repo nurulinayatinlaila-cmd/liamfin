@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block heading %}Beranda admin{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+ <div class="col-md-4"><div class="stat pink"><div class="label">Jumlah produk</div><div class="value">{{ product_count }}</div></div></div>
+ <div class="col-md-4"><div class="stat sage"><div class="label">Jumlah kategori</div><div class="value">{{ category_count }}</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="label">Produk stok menipis (≤5)</div><div class="value">{{ low_stock|length }}</div></div></div>
+</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="panel"><h5>Perlu ditambah stoknya</h5>
+{% for p in low_stock %}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ p.name }}</span><span><span class="badge bg-danger">{{ p.stock }}</span> <a href="{% url 'stock_adjust' %}?produk={{ p.pk }}">Tambah</a></span></div>
+{% empty %}<p class="text-muted mb-0">Semua stok aman.</p>{% endfor %}</div></div>
+<div class="col-lg-6"><div class="panel"><h5>Perubahan stok terbaru</h5>
+{% for h in histories %}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ h.product.name }}</span><span class="{% if h.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ h.quantity }}</span></div>
+{% empty %}<p class="text-muted mb-0">Belum ada riwayat stok.</p>{% endfor %}</div></div></div>{% endblock %}

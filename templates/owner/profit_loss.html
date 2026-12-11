@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block heading %}Surplus / defisit kas{% endblock %}
+{% block content %}{% include '_period.html' %}
+<div class="alert alert-warning">Halaman ini menampilkan <strong>selisih pemasukan − pengeluaran (surplus/defisit kas)</strong>, bukan laba bersih akuntansi. LIAMFIN belum mencatat HPP (biaya produk yang terjual) dan seluruh beban, sehingga laba kotor dan laba bersih belum dapat dihitung.</div>
+<div class="panel" style="max-width:640px"><table class="table mb-0"><tbody>
+<tr><td>Penjualan (transaksi berhasil)</td><td class="num">{{ s.total_sales|rupiah }}</td></tr>
+<tr><td>Pemasukan lain</td><td class="num">{{ s.income_other|rupiah }}</td></tr>
+<tr class="fw-bold"><td>Total pemasukan</td><td class="num">{{ s.total_income|rupiah }}</td></tr>
+{% for b in breakdown %}<tr><td class="ps-4">{{ b.name }}</td><td class="num">({{ b.total|rupiah }})</td></tr>{% endfor %}
+<tr class="fw-bold"><td>Total pengeluaran</td><td class="num">({{ s.total_expense|rupiah }})</td></tr>
+<tr class="fw-bold {% if s.surplus < 0 %}text-danger{% else %}text-success{% endif %}"><td>{% if s.surplus >= 0 %}Surplus{% else %}Defisit{% endif %} kas</td><td class="num">{{ s.surplus|rupiah }}</td></tr>
+</tbody></table></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Struk {{ trx.code }}{% endblock %}
+{% block content %}<div class="receipt"><div class="text-center"><strong>LIAM FLORIST</strong><br>Toko Buket & Hadiah<br>--------------------------</div>
+<div>{{ trx.code }}<br>{{ trx.created_at|date:"d/m/Y H:i" }}<br>Kasir: {{ trx.cashier.username }}</div><div>--------------------------</div>
+{% for d in trx.details.all %}<div>{{ d.product.name }}</div><div class="d-flex justify-content-between"><span>{{ d.quantity }} x {{ d.price|rupiah }}</span><span>{{ d.subtotal|rupiah }}</span></div>{% endfor %}
+<div>--------------------------</div><div class="d-flex justify-content-between"><strong>TOTAL</strong><strong>{{ trx.total|rupiah }}</strong></div>
+<div>Bayar: {{ trx.get_payment_method_display }}</div><div class="text-center mt-2">Terima kasih!</div></div>
+<div class="text-center mt-3 no-print"><button class="btn btn-liam" onclick="window.print()">Cetak struk</button> <a class="btn btn-light" href="{% url 'sale_new' %}">Transaksi baru</a></div>{% endblock %}

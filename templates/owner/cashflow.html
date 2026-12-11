@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Laporan arus kas{% endblock %}
+{% block content %}{% include '_period.html' with export=True %}
+<div class="panel"><table class="table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="num">Masuk</th><th class="num">Keluar</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.date|date:"d M Y" }}</td><td>{{ r.desc }}</td><td class="num text-success">{% if r.masuk %}{{ r.masuk|rupiah }}{% endif %}</td><td class="num text-danger">{% if r.keluar %}{{ r.keluar|rupiah }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Tidak ada arus kas pada periode ini.</td></tr>{% endfor %}</tbody>
+<tfoot><tr><th colspan="2">Total</th><th class="num">{{ s.total_income|rupiah }}</th><th class="num">{{ s.total_expense|rupiah }}</th></tr>
+<tr><th colspan="2">Arus kas bersih</th><th colspan="2" class="num">{{ s.surplus|rupiah }}</th></tr></tfoot></table></div>{% endblock %}

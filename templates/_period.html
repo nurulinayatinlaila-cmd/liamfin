@@ -1,0 +1,6 @@
+<form class="panel d-flex flex-wrap gap-2 align-items-end mb-3 no-print" method="get">
+  <div><label class="form-label small mb-0">Dari tanggal</label><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control"></div>
+  <div><label class="form-label small mb-0">Sampai tanggal</label><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control"></div>
+  <button class="btn btn-liam">Terapkan</button>
+  {% if export %}<button class="btn btn-sage" name="export" value="csv">Unduh Excel (CSV)</button>{% endif %}
+</form>

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Kategori produk{% endblock %}
+{% block content %}<div class="row g-3"><div class="col-md-5"><div class="panel"><h5>Tambah kategori</h5>
+<form method="post">{% csrf_token %}{{ form.name }}{% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}<button class="btn btn-liam mt-3">Simpan kategori</button></form></div></div>
+<div class="col-md-7"><div class="panel"><table class="table"><tbody>
+{% for c in categories %}<tr><td>{{ c.name }}</td><td class="text-muted">{{ c.products.count }} produk</td><td class="text-end">
+<form method="post" action="{% url 'category_delete' c.pk %}" onsubmit="return confirm('Hapus kategori ini?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Hapus</button></form></td></tr>
+{% empty %}<tr><td class="text-muted">Belum ada kategori.</td></tr>{% endfor %}</tbody></table></div></div></div>{% endblock %}

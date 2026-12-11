@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block heading %}Produk{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><form class="d-flex gap-2"><input name="q" value="{{ q }}" class="form-control" placeholder="Cari produk"><button class="btn btn-light">Cari</button></form>
+<a class="btn btn-liam" href="{% url 'product_add' %}">Tambah produk</a></div>
+<div class="panel"><table class="table align-middle"><thead><tr><th>Produk</th><th>Kategori</th><th class="num">Harga</th><th class="num">Stok</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.category }}</td><td class="num">{{ p.price|rupiah }}</td>
+<td class="num">{{ p.stock }} {% if p.low_stock %}<span class="badge bg-danger">menipis</span>{% endif %}</td>
+<td>{% if p.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+<td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'stock_adjust' %}?produk={{ p.pk }}">Stok</a> <a class="btn btn-sm btn-light" href="{% url 'product_edit' p.pk %}">Edit</a>
+<form method="post" action="{% url 'product_delete' p.pk %}" class="d-inline" onsubmit="return confirm('Hapus produk {{ p.name|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Hapus</button></form></td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Belum ada produk. Klik "Tambah produk" untuk memulai.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

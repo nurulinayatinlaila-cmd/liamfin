@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Pengeluaran operasional{% endblock %}
+{% block content %}<div class="row g-3"><div class="col-lg-4"><div class="panel"><h5>Catat pengeluaran</h5><form method="post" novalidate>{% csrf_token %}
+{% for f in form %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+<button class="btn btn-liam">Simpan pengeluaran</button></form></div></div>
+<div class="col-lg-8"><div class="panel"><table class="table"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th class="num">Nominal</th></tr></thead><tbody>
+{% for e in expenses %}<tr><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.get_category_display }}</td><td>{{ e.description }}</td><td class="num">{{ e.amount|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Belum ada pengeluaran tercatat.</td></tr>{% endfor %}</tbody></table></div></div></div>{% endblock %}

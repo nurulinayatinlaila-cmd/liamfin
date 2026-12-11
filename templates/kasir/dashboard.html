@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block heading %}Halo, {{ user.username }}{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+ <div class="col-md-4"><div class="stat pink"><div class="label">Transaksi hari ini</div><div class="value">{{ count }}</div></div></div>
+ <div class="col-md-4"><div class="stat sage"><div class="label">Penjualan hari ini</div><div class="value">{{ total|rupiah }}</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="label">Pengeluaran hari ini</div><div class="value">{{ expense|rupiah }}</div></div></div>
+</div>
+<a class="btn btn-liam mb-3" href="{% url 'sale_new' %}">Buat transaksi baru</a>
+<div class="panel"><h5>Transaksi terakhir</h5>
+<table class="table"><thead><tr><th>Kode</th><th>Waktu</th><th>Pembayaran</th><th class="num">Total</th></tr></thead><tbody>
+{% for t in latest %}<tr><td><a href="{% url 'sale_receipt' t.pk %}">{{ t.code }}</a></td><td>{{ t.created_at|date:"d M Y H:i" }}</td><td>{{ t.get_payment_method_display }}</td><td class="num">{{ t.total|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Belum ada transaksi. Mulai dengan membuat transaksi baru.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}
